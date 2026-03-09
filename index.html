@@ -376,6 +376,7 @@
         let gameActive = false;
         let difficulty = 'medium';
         let scores = { player: 0, ai: 0 };
+        let aiMoveTimeoutId = null;
 
         const winPatterns = [
             [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -393,6 +394,7 @@
         }
 
         function backToMenu() {
+            clearPendingAiMove();
             document.getElementById('menu').style.display = 'flex';
             document.getElementById('gameContainer').classList.remove('active');
             resetGame();
@@ -400,6 +402,7 @@
         }
 
         function resetGame() {
+            clearPendingAiMove();
             board = ['', '', '', '', '', '', '', '', ''];
             currentPlayer = 'X';
             gameActive = true;
@@ -410,6 +413,13 @@
                 cell.textContent = '';
                 cell.classList.remove('taken', 'x', 'o', 'winner');
             });
+        }
+
+        function clearPendingAiMove() {
+            if (aiMoveTimeoutId !== null) {
+                clearTimeout(aiMoveTimeoutId);
+                aiMoveTimeoutId = null;
+            }
         }
 
         function updateScore() {
@@ -439,7 +449,10 @@
             createSparkle(e.clientX, e.clientY);
             
             if (gameActive && currentPlayer === 'O') {
-                setTimeout(aiMove, 500);
+                aiMoveTimeoutId = setTimeout(() => {
+                    aiMoveTimeoutId = null;
+                    aiMove();
+                }, 500);
             }
         });
 
